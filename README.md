@@ -1,6 +1,6 @@
 # Pocket Judge
 
-A Riftbound Judge-focused mobile application with hyperlinked rules and policy docs
+A Riftbound Judge-focused mobile application with hyperlinked rules and policy documents.
 
 ## Building the project
 
@@ -8,7 +8,8 @@ At minimum, you'll need to run `dart run build_runner build` to generate the res
 
 ## Privacy Policy
 
-I do not collect any data and I never will.
+I do not collect any data and I never will. This app has always been free, and it always will be.
 
-## Sponsors
-[![https://www.judgefoundry.org/](https://www.judgefoundry.org/wp-content/uploads/2024/01/jflogo-w-on-transparent-175x64.png)](https://www.judgefoundry.org/)
+# Ownership
+
+As of 04/12/2026, I have taken over active development of this app.
