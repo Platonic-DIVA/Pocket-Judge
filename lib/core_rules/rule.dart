@@ -8,7 +8,7 @@ class RuleModel {
 
   factory RuleModel.fromJson(Map<String, dynamic> json) {
     return RuleModel(
-      number: json.tryGet('ruleNumber'),
+      number: json.tryGet('ruleNumber') ?? json.tryGet('number'),
       text: json.tryGet('text'),
     );
   }

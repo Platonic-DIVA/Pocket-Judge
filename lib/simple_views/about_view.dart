@@ -26,10 +26,10 @@ class AboutView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Uri githubUri = Uri.parse(
-      'https://github.com/Villawhatever/pocket-judge',
+      'https://github.com/Platonic-DIVA/Pocket-Judge',
     );
     final Uri discordUri = Uri.parse(
-      'https://discord.com/channels/@me/49416803398455296',
+      'https://discord.com/channels/@me/381260200562130944',
     );
 
     final Uri kofiUri = Uri.parse('https://ko-fi.com/pocketjudge');
@@ -41,6 +41,7 @@ class AboutView extends StatelessWidget {
         children: [
           Text('Pocket Judge', style: context.textTheme.titleLarge),
           Text('Built by Villa and Tobias Vyseri'),
+          Text('Maintained by Zero Jadeke and Tobias Vyseri'),
           FutureBuilder<VersionInfo>(
             future: _fetchPackageInfo(),
             builder: (context, snapshot) {

@@ -10,6 +10,7 @@ const Color greenish = Color(0xff157661);
 const Color reddish = Color(0xffca3b70);
 const Color grayish = Color(0xff717171);
 const Color yellowish = Color(0xff90b236);
+const Color example = Color(0xff808080);
 
 final Map<String, String> formats = createMultiKeyMap({
   ['1v1', 'match']: 'constructed',

@@ -1,11 +1,9 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_core/firebase_core.dart';
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core_rules/rule.dart';
-import '../firebase_options.dart';
 import '../utils/sorting.dart';
 
 class TrIndex {
@@ -56,8 +54,10 @@ class TournamentRulesViewModel extends ChangeNotifier {
       return;
     }
 
-    RootIsolateToken token = RootIsolateToken.instance!;
-    _rules = await compute(_fetchRules, token);
+    final rulesFile = await rootBundle.loadString(
+      'lib/assets/tournament_rules.json',
+    );
+    _rules = await compute(_parseRules, rulesFile);
 
     for (var i = 0; i < _rules.length; i++) {
       _reverseLookup[_rules[i].number] = i;
@@ -83,79 +83,13 @@ class TournamentRulesViewModel extends ChangeNotifier {
     _filteredRules = _rules;
     notifyListeners();
   }
+}
 
-  Future<List<RuleModel>> _fetchRules(RootIsolateToken token) async {
-    BackgroundIsolateBinaryMessenger.ensureInitialized(token);
-    final List<RuleModel> rules = [];
-
-    await Firebase.initializeApp(
-      options: DefaultFirebaseOptions.currentPlatform,
-    );
-
-    final data = await _cacheAndCheckForNew(token);
-
-    // TODO: Sort this on parser side so firestore has things ordered?
-    for (final item in data.docs) {
-      final rule = RuleModel.fromJson(item.data());
-      rules.add(rule);
-    }
-    rules.sort((a, b) => sortRules(a.number, b.number));
-
-    return rules;
-  }
-
-  Future<QuerySnapshot<Map<String, dynamic>>> _cacheAndCheckForNew(
-    RootIsolateToken token,
-  ) async {
-    BackgroundIsolateBinaryMessenger.ensureInitialized(token);
-    final firestore = FirebaseFirestore.instance;
-    final prefs = await SharedPreferences.getInstance();
-
-    QuerySnapshot<Map<String, dynamic>> cachedSnapshot;
-    try {
-      cachedSnapshot = await firestore
-          .collection('tournament_rules')
-          .get(const GetOptions(source: Source.cache));
-    } catch (e) {
-      return _fetchFromServerAndSave(firestore, prefs, token);
-    }
-
-    try {
-      DocumentSnapshot metadataDoc = await firestore
-          .collection('metadata')
-          .doc('updates')
-          .get(const GetOptions(source: Source.server));
-
-      if (metadataDoc.exists) {
-        final serverTimestamp =
-            (metadataDoc.data() as Map)['tr_last_updated'] as int;
-        final localTimestamp = prefs.getInt('tr_last_updated') ?? 0;
-
-        if (serverTimestamp > localTimestamp) {
-          return await _fetchFromServerAndSave(firestore, prefs, token);
-        }
-      }
-    } catch (e) {
-      // Fallback to cached data if server check fails
-    }
-
-    return cachedSnapshot;
-  }
-
-  Future<QuerySnapshot<Map<String, dynamic>>> _fetchFromServerAndSave(
-    FirebaseFirestore firestore,
-    SharedPreferences prefs,
-    RootIsolateToken token,
-  ) async {
-    QuerySnapshot<Map<String, dynamic>> serverSnapshot = await firestore
-        .collection('tournament_rules')
-        .get(const GetOptions(source: Source.server));
-
-    await prefs.setInt(
-      'tr_last_updated',
-      DateTime.now().millisecondsSinceEpoch,
-    );
-
-    return serverSnapshot;
-  }
+List<RuleModel> _parseRules(String rulesFile) {
+  final data = jsonDecode(rulesFile) as List<dynamic>;
+  final rules = data
+      .map((item) => RuleModel.fromJson(item as Map<String, dynamic>))
+      .toList();
+  rules.sort((a, b) => sortRules(a.number, b.number));
+  return rules;
 }

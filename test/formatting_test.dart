@@ -4,7 +4,6 @@ import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:integration_test/integration_test.dart';
 import 'package:pocket_judge/constants.dart';
 import 'package:pocket_judge/core_rules/rule.dart';
 import 'package:pocket_judge/main.dart';
@@ -16,7 +15,7 @@ import 'package:shouldly/shouldly.dart';
 import 'extensions.dart';
 
 void main() {
-  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  LiveTestWidgetsFlutterBinding.ensureInitialized();
   doSetup();
 
   group('Card text formatting', () {

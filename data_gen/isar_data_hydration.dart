@@ -6,10 +6,10 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:isar_community/isar.dart';
+import 'package:pocket_judge/card_search/ban_list.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:pocket_judge/card_search/card.dart' hide Set;
 import 'package:pocket_judge/errata/erratum.dart';
-import 'package:pocket_judge/utils/extensions/json_extensions.dart';
 import 'package:pocket_judge/utils/extensions/list_extensions.dart';
 
 void main() async {
@@ -31,86 +31,10 @@ void main() async {
     await isar.cardModels.putAll(errata);
   });
 
-  await _setDefaultLegalities(isar);
-
-  final banned = await _addBans(isar);
-
-  await isar.writeTxn(() async {
-    await isar.cardModels.putAll(banned);
-  });
+  await updateBanList(isar);
 
   dev.log('Done updating isar data');
   return;
-}
-
-Future _setDefaultLegalities(Isar isar) async {
-  final cards = await isar.cardModels.where().findAll();
-
-  for (final card in cards) {
-    card.legalities.constructed = 'legal';
-    card.legalities.constructed_2v2 = 'legal';
-  }
-
-  await isar.writeTxn(() async {
-    await isar.cardModels.putAll(cards);
-  });
-}
-
-Future<List<CardModel>> _addBans(Isar isar) async {
-  final Map<String, List<String>> bans = {
-    'constructed': [
-      'Draven, Vanquisher',
-      'Called Shot',
-      'Fight or Flight',
-      'Scrapheap',
-      'The Dreaming Tree',
-      'Obelisk of Power',
-      'Reaver\'s Row',
-      'Stealthy Pursuer',
-      'The Arena\'s Greatest',
-      'Aspirant\'s Climb',
-      'Stacked Deck',
-      'Ekko, Recurrent',
-    ],
-    'constructed_2v2': [
-      'Draven, Vanquisher',
-      'Called Shot',
-      'Fight or Flight',
-      'Scrapheap',
-      'The Dreaming Tree',
-      'Obelisk of Power',
-      'Reaver\'s Row',
-      'Stealthy Pursuer',
-      'The Arena\'s Greatest',
-      'Aspirant\'s Climb',
-      'Master Yi, Wuju Bladesman, Starter',
-      'Stacked Deck',
-      'Ekko, Recurrent',
-    ],
-  };
-
-  final Map<String, CardModel> modifiedCards = {};
-
-  for (final format in bans.keys) {
-    for (final cardName in bans[format]!) {
-      var card = modifiedCards.tryGet(cardName);
-      if (card == null) {
-        card = await isar.cardModels
-            .filter()
-            .nameEqualTo(cardName, caseSensitive: false)
-            .findFirst();
-        modifiedCards[cardName] = card!;
-      }
-
-      try {
-        card.legalities.setLegality(format, 'banned');
-      } catch (e) {
-        dev.log('Error on card $cardName: $e');
-        stdout.writeln('Error on card $cardName: $e');
-      }
-    }
-  }
-  return modifiedCards.values.toList();
 }
 
 Future<List<CardModel>> _addErrata(Isar isar) async {

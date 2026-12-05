@@ -12,5 +12,8 @@ void main() {
 
     result = sortRules('1.1', '1.12');
     result.should.be(-1);
+
+    result = sortRules('744.5.', '744.5.');
+    result.should.be(0);
   });
 }

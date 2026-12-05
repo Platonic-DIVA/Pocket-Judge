@@ -1,12 +1,11 @@
 import 'dart:io';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:localstorage/localstorage.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:pocket_judge/card_search/ban_list.dart';
 import 'package:pocket_judge/card_search/card_search_viewmodel.dart';
 import 'package:pocket_judge/core_rules/core_rules_view.dart';
 import 'package:pocket_judge/core_rules/core_rules_viewmodel.dart';
@@ -20,19 +19,11 @@ import 'package:provider/provider.dart';
 import 'package:upgrader/upgrader.dart';
 
 import 'constants.dart';
-import 'firebase_options.dart';
 
 void main() async {
   var binding = WidgetsFlutterBinding.ensureInitialized();
   FlutterNativeSplash.preserve(widgetsBinding: binding);
   await initLocalStorage();
-
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-
-  FirebaseFirestore.instance.settings = Settings(
-    persistenceEnabled: true,
-    cacheSizeBytes: Settings.CACHE_SIZE_UNLIMITED,
-  );
 
   await _setupIsar();
 
@@ -62,6 +53,9 @@ class PocketJudge extends StatelessWidget {
   final trVm = TournamentRulesViewModel();
 
   Future<void> setupData() async {
+    await searchVm.initFuture;
+    await updateBanList(searchVm.isar);
+
     await Future.wait([
       crVm.load(),
       errataVm.load(),
@@ -143,9 +137,9 @@ class PocketJudge extends StatelessWidget {
               child: FutureBuilder(
                 future:
                     future ??
-                    setupData()
-                        .then((_) => FlutterNativeSplash.remove())
-                        .catchError((_) => FlutterNativeSplash.remove()),
+                    setupData().whenComplete(
+                      () => FlutterNativeSplash.remove(),
+                    ),
                 builder: (BuildContext context, AsyncSnapshot<void> snapshot) {
                   if (snapshot.connectionState == ConnectionState.done) {
                     return child ?? CoreRulesView(title: 'Core Rules');

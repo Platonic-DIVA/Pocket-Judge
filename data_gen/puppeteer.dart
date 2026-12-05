@@ -117,7 +117,7 @@ Future<List<CardModel>> scrapeCardGallery() async {
     await page.setViewport(DeviceViewport(width: 1920, height: 1080));
 
     await page.goto(
-      'https://riftbound.leagueoflegends.com/en-us/card-gallery/',
+      'https://playriftbound.com/en-us/card-gallery/',
       wait: Until.domContentLoaded,
     );
 
@@ -171,9 +171,7 @@ Future<List<CardModel>> scrapeCardGallery() async {
 
       final cardImage = bs.body!.find('img');
 
-      final imgUrl = cardImage
-          ?.getAttrValue('src')
-          ?.replaceAll(RegExp(r'(?<=\.png).+'), '');
+      final imgUrl = cardImage?.getAttrValue('src');
 
       final images = bs.findAll('img');
       for (final img in images) {
