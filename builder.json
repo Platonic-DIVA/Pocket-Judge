@@ -1,0 +1,22 @@
+{
+  "project": "Pocket Judge IOS",
+  "platform": "ios",
+  "github": {
+    "owner": "Platonic-DIVA",
+    "repo": "Pocket-Judge"
+  },
+  "provider": "github",
+  "codemagic": {},
+  "bitrise": {},
+  "ios": {
+    "path": "ios",
+    "bundleId": "com.primefour.pocketjudge.ios"
+  },
+  "flutter": {
+    "version": "3.50.1",
+    "watch": {}
+  },
+  "reactNative": {},
+  "kmp": {},
+  "mobai": {}
+}
