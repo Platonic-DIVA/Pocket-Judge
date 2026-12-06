@@ -13,11 +13,13 @@ class RuleWidget extends StatelessWidget {
     required this.model,
     required this.callback,
     this.shouldIndent = true,
+    this.skipStandaloneExampleFormatting = false,
   });
 
   final RuleModel model;
   final Function callback;
   final bool shouldIndent;
+  final bool skipStandaloneExampleFormatting;
 
   String _getParentRule() {
     final fragments = model.number.split('.');
@@ -42,7 +44,7 @@ class RuleWidget extends StatelessWidget {
 
   String _addFormattingLineBreaks(String text) {
     final formattingPattern = RegExp(
-      r'[ \t]*(?:Example:|See [Rr]ule \d+(?:\.?[\w\d]\.?)+)',
+      r'[ \t]*(?:\([Ee]xamples?\b|Examples?\b|[Ff]or [Ee]xample\b|See (?:(?:[Rr]ule|CR) )?\d+(?:\.?[\w\d]\.?)+)',
     );
     return text.replaceAllMapped(formattingPattern, (match) {
       final marker = match.group(0)!.trimLeft();
@@ -55,7 +57,7 @@ class RuleWidget extends StatelessWidget {
 
   List<TextRange> _getFormattedRanges(String text) {
     final matches = RegExp(
-      r'Example:|See [Rr]ule \d+(?:\.?[\w\d]\.?)+',
+      r'\([Ee]xamples?\b|Examples?\b|[Ff]or [Ee]xample\b|See (?:(?:[Rr]ule|CR) )?\d+(?:\.?[\w\d]\.?)+',
     ).allMatches(text).toList();
     return [
       for (var i = 0; i < matches.length; i++)
@@ -71,8 +73,18 @@ class RuleWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = _addFormattingLineBreaks(model.text.trimRight());
-    final formattedRanges = _getFormattedRanges(text);
+    final ruleText = model.text.trimRight();
+    final isStandaloneExample = RegExp(
+      r'^(?:\(?[Ee]xamples?\b|[Ff]or [Ee]xample\b)',
+    ).hasMatch(ruleText.trimLeft());
+    final shouldFormatExamples =
+        !(skipStandaloneExampleFormatting && isStandaloneExample);
+    final text = shouldFormatExamples
+        ? _addFormattingLineBreaks(ruleText)
+        : ruleText;
+    final formattedRanges = shouldFormatExamples
+        ? _getFormattedRanges(text)
+        : <TextRange>[];
     final bodyStyle = context.textTheme.bodyMedium!;
     final exampleStyle = bodyStyle.copyWith(
       color: example,
@@ -114,15 +126,13 @@ class RuleWidget extends StatelessWidget {
       }
     }
 
-    final String seeRulePattern =
-        r'See (?:[Rr]ule )?(\d+(?:\.?[\w\d]\.?)+).+?(?= for )?|\[.+?\]';
-    final RegExp seeRuleRegex = RegExp(
-      seeRulePattern,
+    final RegExp ruleReferenceRegex = RegExp(
+      r'See (?:[Rr]ule )?(\d+(?:\.?[\w\d]\.?)+).+?(?= for )?|(?<![\w.])(\d{3,}(?:\.\w+)+\.?)(?![\w.])|\[.+?\]',
       multiLine: true,
       dotAll: true,
     );
 
-    var matches = seeRuleRegex.allMatches(text);
+    final matches = ruleReferenceRegex.allMatches(text);
 
     List<TextSpan> fragments = [];
     int currentPosition = 0;
@@ -146,9 +156,9 @@ class RuleWidget extends StatelessWidget {
           TextSpan(text: text, style: isPenalty ? penaltyStyle : baseStyle),
         );
       } else {
-        var seeRuleNumber = match.group(1)!.split(' ')[0];
-        if (!seeRuleNumber.endsWith('.')) {
-          seeRuleNumber += '.';
+        var ruleNumber = (match.group(1) ?? match.group(2)!).split(' ')[0];
+        if (!ruleNumber.endsWith('.')) {
+          ruleNumber += '.';
         }
 
         fragments.add(
@@ -156,7 +166,7 @@ class RuleWidget extends StatelessWidget {
             text: text,
             style: baseStyle.copyWith(color: context.colorScheme.secondary),
             recognizer: TapGestureRecognizer()
-              ..onTap = () => callback(model.number, seeRuleNumber),
+              ..onTap = () => callback(model.number, ruleNumber),
           ),
         );
       }

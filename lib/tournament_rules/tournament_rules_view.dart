@@ -262,6 +262,7 @@ class _TournamentRulesViewState extends State<TournamentRulesView> {
                     model: _filteredRules![index],
                     callback: linkCallback,
                     shouldIndent: !_viewModel.isFiltered,
+                    skipStandaloneExampleFormatting: true,
                   );
                 },
               ),

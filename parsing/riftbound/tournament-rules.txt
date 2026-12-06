@@ -853,8 +853,7 @@ Riftbound Tournament Rules Last Updated October 9, 2026
 703.4.c.3. If the error is caught by anyone other than the erroring player after opening hands have been drawn, the penalty is upgraded to [Game Loss].
 703.4.c.4. In either case, if restoring the deck to its correct state is not possible, the penalty is upgraded to [Game Loss].
 703.4.c.4.a. Example: A player has two total copies of Traveling Merchant on their registered decklist, one in their Main Deck and one in their Sideboard. During game one of a match a player draws and plays one Traveling Merchant. On a later turn, they draw the second copy and realize they forgot to de-sideboard. At this point, since both Traveling Merchants have been drawn, restoring the deck is not possible as there is no easy 1 to 1 swap that can be made to restore the correct deck state.
-703.4.c.5. At Professional OPL, extra cards in a player’s deck box as described in
-703.4.a.5. upgrades this penalty to [Game Loss].
+703.4.c.5. At Professional OPL, extra cards in a player’s deck box as described in 703.4.a.5. upgrades this penalty to [Game Loss].
 703.4.d. For all deck presentation errors, if the cards required to correct the deck cannot be acquired in a timely manner, the head judge can issue a proxy.
 703.4.e. During matches, players may request a judge check an opponent’s deck for legality. (Example: A player believes an opponent has a sideboard card in the first game.)
 703.5. Communication Violation [Warning]: A player does not effectively communicate with their opponents during gameplay.

@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pocket_judge/constants.dart';
@@ -81,6 +82,106 @@ void main() {
     }
   });
 
+  testWidgets('formats parenthetical Examples but skips standalone ones', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: RuleWidget(
+            model: const RuleModel(
+              number: '123.',
+              text: 'Rule text. (Example: An example. Extra detail.)',
+            ),
+            callback: (_, _) {},
+            skipStandaloneExampleFormatting: true,
+          ),
+        ),
+      ),
+    );
+
+    var richText = tester.widget<RichText>(find.byType(RichText));
+    var spans = (richText.text as TextSpan).children!.whereType<TextSpan>();
+    final parentheticalExample = spans.singleWhere(
+      (span) => span.text?.startsWith('(Example:') ?? false,
+    );
+    final bodyFontSize = Theme.of(
+      tester.element(find.byType(RichText)),
+    ).textTheme.bodyMedium!.fontSize!;
+
+    expect(
+      richText.text.toPlainText(),
+      '123. Rule text.\n(Example: An example. Extra detail.)',
+    );
+    expect(parentheticalExample.style?.color, example);
+    expect(parentheticalExample.style?.fontSize, lessThan(bodyFontSize));
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: RuleWidget(
+            model: const RuleModel(
+              number: '123.',
+              text: '(Example: Only an example.)',
+            ),
+            callback: (_, _) {},
+            skipStandaloneExampleFormatting: true,
+          ),
+        ),
+      ),
+    );
+
+    richText = tester.widget<RichText>(find.byType(RichText));
+    spans = (richText.text as TextSpan).children!.whereType<TextSpan>();
+    final standaloneExample = spans.singleWhere(
+      (span) => span.text?.startsWith('(Example:') ?? false,
+    );
+
+    expect(richText.text.toPlainText(), '123. (Example: Only an example.)');
+    expect(standaloneExample.style, isNull);
+  });
+
+  testWidgets('formats plural, introductory, and See-number examples', (
+    WidgetTester tester,
+  ) async {
+    const ruleText =
+        'Rule text. Examples: First example. For example, another one. '
+        'See 402 for more. See CR 128 for more.';
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: RuleWidget(
+            model: const RuleModel(number: '123.', text: ruleText),
+            callback: (_, _) {},
+            skipStandaloneExampleFormatting: true,
+          ),
+        ),
+      ),
+    );
+
+    final richText = tester.widget<RichText>(find.byType(RichText));
+    final spans = (richText.text as TextSpan).children!.whereType<TextSpan>();
+
+    expect(
+      richText.text.toPlainText(),
+      contains(
+        'Rule text.\nExamples: First example.\nFor example, another one.\n'
+        'See 402 for more.\nSee CR 128 for more.',
+      ),
+    );
+    for (final prefix in [
+      'Examples:',
+      'For example,',
+      'See 402',
+      'See CR 128',
+    ]) {
+      expect(
+        spans.any((span) => span.text?.startsWith(prefix) ?? false),
+        isTrue,
+      );
+    }
+  });
+
   testWidgets('formats See rule references like Examples', (
     WidgetTester tester,
   ) async {
@@ -141,5 +242,38 @@ void main() {
       expect(span.style?.fontSize, lessThan(bodyFontSize));
     }
     expect(seeRuleSpans.every((span) => span.recognizer != null), isTrue);
+  });
+
+  testWidgets('links standalone hierarchical rule references', (
+    WidgetTester tester,
+  ) async {
+    String? linkedFrom;
+    String? linkedTo;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: RuleWidget(
+            model: const RuleModel(
+              number: '703.4.c.5.',
+              text: 'As described in 703.4.a.5. upgrades this penalty.',
+            ),
+            callback: (from, to) {
+              linkedFrom = from;
+              linkedTo = to;
+            },
+          ),
+        ),
+      ),
+    );
+
+    final richText = tester.widget<RichText>(find.byType(RichText));
+    final link = (richText.text as TextSpan).children!
+        .whereType<TextSpan>()
+        .singleWhere((span) => span.text == '703.4.a.5.');
+
+    expect(link.recognizer, isA<TapGestureRecognizer>());
+    (link.recognizer! as TapGestureRecognizer).onTap!();
+    expect(linkedFrom, '703.4.c.5.');
+    expect(linkedTo, '703.4.a.5.');
   });
 }
