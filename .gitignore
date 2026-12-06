@@ -91,6 +91,7 @@ unlinked_spec.ds
 *.jks
 local.properties
 **/.cxx/
+**.keystore
 
 # iOS/XCode related
 **/ios/**/*.mode1v3
