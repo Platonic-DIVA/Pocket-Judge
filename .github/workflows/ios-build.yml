@@ -320,6 +320,10 @@ jobs:
         if: steps.detect.outputs.type == 'flutter'
         run: flutter pub get
 
+      - name: Generate Dart code
+        if: steps.detect.outputs.type == 'flutter'
+        run: dart run build_runner build
+
       # setup-node cannot make `with:` keys conditional, so the version and the
       # version file are both computed here; it ignores an empty version file.
       - name: Resolve JS toolchain
