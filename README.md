@@ -12,6 +12,7 @@ At minimum, you'll need to run `dart run build_runner build` to generate the res
 ## Privacy Policy
 
 Pocket Judge does not collect any data, and it never will. 
+**Google** may collect data listed under **Privacy.md.**
 
 ## Ownership
 
