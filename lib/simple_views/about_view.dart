@@ -67,7 +67,7 @@ class AboutView extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           Text(
-            'For feedback, feature requests, or bug reports, please contact @villawhatever on Discord or open an issue on Github.',
+            'For feedback, feature requests, or bug reports, please contact pocketjudge.business@riftboundjudge.net or open an issue on Github.',
           ),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,

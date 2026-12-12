@@ -11,6 +11,8 @@ const Color reddish = Color(0xffca3b70);
 const Color grayish = Color(0xff717171);
 const Color yellowish = Color(0xff90b236);
 const Color example = Color(0xff808080);
+const Color highlit = Color(0xff000000);
+const Color highlight = Color(0xffEC7A21);
 
 final Map<String, String> formats = createMultiKeyMap({
   ['1v1', 'match']: 'constructed',

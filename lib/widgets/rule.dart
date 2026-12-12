@@ -14,12 +14,14 @@ class RuleWidget extends StatelessWidget {
     required this.callback,
     this.shouldIndent = true,
     this.skipStandaloneExampleFormatting = false,
+    this.searchQuery,
   });
 
   final RuleModel model;
   final Function callback;
   final bool shouldIndent;
   final bool skipStandaloneExampleFormatting;
+  final String? searchQuery;
 
   String _getParentRule() {
     final fragments = model.number.split('.');
@@ -90,6 +92,61 @@ class RuleWidget extends StatelessWidget {
       color: example,
       fontSize: (bodyStyle.fontSize ?? 14) - 1,
     );
+    final query = searchQuery?.trim() ?? '';
+    final normalizedQuery = query.toLowerCase();
+
+    void addHighlightedFragments(
+      List<TextSpan> fragments,
+      String fragmentText, {
+      TextStyle? style,
+      GestureRecognizer? recognizer,
+    }) {
+      if (query.isEmpty) {
+        fragments.add(
+          TextSpan(text: fragmentText, style: style, recognizer: recognizer),
+        );
+        return;
+      }
+
+      var position = 0;
+      final normalizedText = fragmentText.toLowerCase();
+      while (position < fragmentText.length) {
+        final matchStart = normalizedText.indexOf(normalizedQuery, position);
+        if (matchStart == -1) {
+          fragments.add(
+            TextSpan(
+              text: fragmentText.substring(position),
+              style: style,
+              recognizer: recognizer,
+            ),
+          );
+          break;
+        }
+
+        if (matchStart > position) {
+          fragments.add(
+            TextSpan(
+              text: fragmentText.substring(position, matchStart),
+              style: style,
+              recognizer: recognizer,
+            ),
+          );
+        }
+
+        final matchEnd = matchStart + query.length;
+        fragments.add(
+          TextSpan(
+            text: fragmentText.substring(matchStart, matchEnd),
+            style: (style ?? bodyStyle).copyWith(
+              backgroundColor: highlight,
+              color: highlit,
+            ),
+            recognizer: recognizer,
+          ),
+        );
+        position = matchEnd;
+      }
+    }
 
     TextRange? getExampleRange(int position) {
       for (final range in formattedRanges) {
@@ -116,11 +173,10 @@ class RuleWidget extends StatelessWidget {
           }
         }
 
-        fragments.add(
-          TextSpan(
-            text: text.substring(position, fragmentEnd),
-            style: range == null ? null : exampleStyle,
-          ),
+        addHighlightedFragments(
+          fragments,
+          text.substring(position, fragmentEnd),
+          style: range == null ? null : exampleStyle,
         );
         position = fragmentEnd;
       }
@@ -152,8 +208,10 @@ class RuleWidget extends StatelessWidget {
           fontWeight: FontWeight.bold,
           color: yellowish,
         );
-        fragments.add(
-          TextSpan(text: text, style: isPenalty ? penaltyStyle : baseStyle),
+        addHighlightedFragments(
+          fragments,
+          text,
+          style: isPenalty ? penaltyStyle : baseStyle,
         );
       } else {
         var ruleNumber = (match.group(1) ?? match.group(2)!).split(' ')[0];
@@ -161,13 +219,12 @@ class RuleWidget extends StatelessWidget {
           ruleNumber += '.';
         }
 
-        fragments.add(
-          TextSpan(
-            text: text,
-            style: baseStyle.copyWith(color: context.colorScheme.secondary),
-            recognizer: TapGestureRecognizer()
-              ..onTap = () => callback(model.number, ruleNumber),
-          ),
+        addHighlightedFragments(
+          fragments,
+          text,
+          style: baseStyle.copyWith(color: context.colorScheme.secondary),
+          recognizer: TapGestureRecognizer()
+            ..onTap = () => callback(model.number, ruleNumber),
         );
       }
 
@@ -178,16 +235,16 @@ class RuleWidget extends StatelessWidget {
     final double leftPadding = shouldIndent
         ? math.max(20 * (countCharacters(model.number, '.') - 1), 0)
         : 0;
+    final numberFragments = <TextSpan>[];
+    addHighlightedFragments(
+      numberFragments,
+      '${model.number} ',
+      style: const TextStyle(fontWeight: FontWeight.bold),
+    );
     final richText = RichText(
       text: TextSpan(
         style: bodyStyle,
-        children: [
-          TextSpan(
-            text: '${model.number} ',
-            style: const TextStyle(fontWeight: FontWeight.bold),
-          ),
-          ...fragments,
-        ],
+        children: [...numberFragments, ...fragments],
       ),
     );
 

@@ -27,6 +27,37 @@ void main() {
     expect(richText.text.toPlainText(), '123. Rule text');
   });
 
+  testWidgets('highlights case-insensitive search matches', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: RuleWidget(
+            model: const RuleModel(
+              number: '123.',
+              text: 'Rule text with another RULE.',
+            ),
+            callback: (_, _) {},
+            searchQuery: 'rule',
+          ),
+        ),
+      ),
+    );
+
+    final richText = tester.widget<RichText>(find.byType(RichText));
+    final highlightedSpans = (richText.text as TextSpan).children!
+        .whereType<TextSpan>()
+        .where((span) => span.text?.toLowerCase() == 'rule')
+        .toList();
+
+    expect(highlightedSpans, hasLength(2));
+    for (final span in highlightedSpans) {
+      expect(span.style?.backgroundColor, highlight);
+      expect(span.style?.color, highlit);
+    }
+  });
+
   test('loads Core Rules from the bundled local asset', () async {
     final viewModel = CoreRulesViewModel();
 
