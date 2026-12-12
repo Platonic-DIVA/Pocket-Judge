@@ -10,7 +10,7 @@
   "bitrise": {},
   "ios": {
     "path": "ios",
-    "bundleId": "com.primefour.pocketjudge.ios"
+    "bundleId": "com.primefour.pocket-judge.ios"
   },
   "flutter": {
     "version": "3.50.1",

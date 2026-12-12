@@ -36,65 +36,66 @@ class AboutView extends StatelessWidget {
 
     return AppWrapper(
       title: title,
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('Pocket Judge', style: context.textTheme.titleLarge),
-          Text('Built by Villa and Tobias Vyseri'),
-          Text('Maintained by Zero Jadeke and Tobias Vyseri'),
-          FutureBuilder<VersionInfo>(
-            future: _fetchPackageInfo(),
-            builder: (context, snapshot) {
-              if (snapshot.hasData) {
-                return RichText(
-                  text: TextSpan(
-                    style: TextStyle(color: context.colorScheme.primary),
-                    children: [
-                      TextSpan(
-                        text: 'Version ',
-                        style: TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                      TextSpan(
-                        text:
-                            '${snapshot.data!.version} (build# ${snapshot.data!.buildNumber})',
-                      ),
-                    ],
-                  ),
-                );
-              }
-              return Text('');
-            },
-          ),
-          const SizedBox(height: 10),
-          Text(
-            'For feedback, feature requests, or bug reports, please contact @villawhatever on Discord or open an issue on Github.',
-          ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: [
-              TextButton(
-                onPressed: () async {
-                  launchUrl(githubUri);
-                },
-                child: FaIcon(FontAwesomeIcons.github, size: 25),
-              ),
-              TextButton(
-                onPressed: () async {
-                  launchUrl(discordUri);
-                },
-                child: FaIcon(FontAwesomeIcons.discord, size: 25),
-              ),
-            ],
-          ),
-          Text(
-            'Pocket Judge will never collect any personal information for any reason.',
-          ),
-          const SizedBox(height: 10),
-          Text(
-            'This app is not produced by or affiliated with Riot Games, Riftbound, Tencent, UVS, or any related entities. All card images remain the copyright of Riot Games. All rules, guides, card information, etc are published by Riot Games.',
-          ),
-          if (Platform.isAndroid)
-            ...[SizedBox(height: 10),
+      body: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Pocket Judge', style: context.textTheme.titleLarge),
+            Text('Built by Villa and Tobias Vyseri'),
+            Text('Maintained by Zero Jadeke and Tobias Vyseri'),
+            FutureBuilder<VersionInfo>(
+              future: _fetchPackageInfo(),
+              builder: (context, snapshot) {
+                if (snapshot.hasData) {
+                  return RichText(
+                    text: TextSpan(
+                      style: TextStyle(color: context.colorScheme.primary),
+                      children: [
+                        TextSpan(
+                          text: 'Version ',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        TextSpan(
+                          text:
+                              '${snapshot.data!.version} (build# ${snapshot.data!.buildNumber})',
+                        ),
+                      ],
+                    ),
+                  );
+                }
+                return Text('');
+              },
+            ),
+            const SizedBox(height: 10),
+            Text(
+              'For feedback, feature requests, or bug reports, please email pocketjudge.business@riftbound.net or open an issue on Github.',
+            ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                TextButton(
+                  onPressed: () async {
+                    launchUrl(githubUri);
+                  },
+                  child: FaIcon(FontAwesomeIcons.github, size: 25),
+                ),
+                TextButton(
+                  onPressed: () async {
+                    launchUrl(discordUri);
+                  },
+                  child: FaIcon(FontAwesomeIcons.discord, size: 25),
+                ),
+              ],
+            ),
+            Text(
+              'Pocket Judge will never collect any personal information for any reason.',
+            ),
+            const SizedBox(height: 10),
+            Text(
+              'This app is not produced by or affiliated with Riot Games, Riftbound, Tencent, UVS, or any related entities. All card images remain the copyright of Riot Games. All rules, guides, card information, etc are published by Riot Games.',
+            ),
+            if (Platform.isAndroid) ...[
+              SizedBox(height: 10),
               Center(child: Text('Want to support the project?')),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -118,8 +119,9 @@ class AboutView extends StatelessWidget {
                   ),
                 ],
               ),
-            ]
-        ],
+            ],
+          ],
+        ),
       ),
     );
   }
