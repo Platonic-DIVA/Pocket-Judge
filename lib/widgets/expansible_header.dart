@@ -29,6 +29,7 @@ class ExpansibleHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final canWrapTitle = MediaQuery.textScalerOf(context).scale(1) > 1;
     return GestureDetector(
       onTap: () => _toggleExpand(),
       child: Container(
@@ -45,9 +46,11 @@ class ExpansibleHeader extends StatelessWidget {
               child: Text(
                 title,
                 style: context.textTheme.titleMedium,
-                overflow: TextOverflow.fade,
-                softWrap: false,
-                maxLines: 1,
+                overflow: canWrapTitle
+                    ? TextOverflow.ellipsis
+                    : TextOverflow.fade,
+                softWrap: canWrapTitle,
+                maxLines: canWrapTitle ? 2 : 1,
               ),
             ),
             if (hasErrata)

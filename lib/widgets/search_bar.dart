@@ -27,8 +27,13 @@ class CustomSearchBarState extends State<CustomSearchBar> {
 
   @override
   Widget build(BuildContext context) {
+    final textScaleFactor = MediaQuery.textScalerOf(context).scale(1);
     return SearchBar(
       hintText: widget.hintText,
+      constraints: BoxConstraints(
+        minHeight: 52 * textScaleFactor,
+        maxHeight: 60 * textScaleFactor,
+      ),
       onChanged: (value) {
         widget.onChanged?.call(value);
       },
@@ -37,16 +42,20 @@ class CustomSearchBarState extends State<CustomSearchBar> {
       shadowColor: WidgetStateProperty.all(Colors.transparent),
       trailing: [
         IconButton(
-            icon: _textController.text.isEmpty
-                ? Image.asset('lib/assets/img/search.png', width: 25)
-                : Icon(Icons.clear,
-                    size: 25, color: context.colorScheme.secondary),
-            onPressed: () {
-              if (_textController.text.isNotEmpty) {
-                widget.onClear?.call();
-                return;
-              }
-            }),
+          icon: _textController.text.isEmpty
+              ? Image.asset('lib/assets/img/search.png', width: 25)
+              : Icon(
+                  Icons.clear,
+                  size: 25,
+                  color: context.colorScheme.secondary,
+                ),
+          onPressed: () {
+            if (_textController.text.isNotEmpty) {
+              widget.onClear?.call();
+              return;
+            }
+          },
+        ),
       ],
       controller: _textController,
     );

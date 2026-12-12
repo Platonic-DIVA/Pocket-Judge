@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pocket_judge/simple_views/about_view.dart';
 import 'package:pocket_judge/widgets/app_wrapper.dart';
+import 'package:pocket_judge/widgets/search_bar.dart';
 
 void main() {
   testWidgets('AppWrapper fits portrait and landscape safe areas', (
@@ -70,6 +71,54 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.byType(SingleChildScrollView), findsOneWidget);
 
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+  });
+
+  testWidgets('AppWrapper expands the app and search bars at 200%', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    final controller = TextEditingController();
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: TextScaler.linear(2)),
+            child: AppWrapper(
+              title: 'Tournament Rules',
+              searchBar: CustomSearchBar(textController: controller),
+              body: const SizedBox.expand(),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(tester.takeException(), isNull);
+    expect(tester.getSize(find.byType(AppBar)).height, kToolbarHeight * 2);
+    expect(
+      tester.getSize(find.byType(SearchBar)).height,
+      lessThanOrEqualTo(120),
+    );
+
+    tester.state<ScaffoldState>(find.byType(Scaffold)).openDrawer();
+    await tester.pumpAndSettle();
+    final tournamentTitleFinder = find.descendant(
+      of: find.byType(Drawer),
+      matching: find.text('TOURNAMENT RULES'),
+    );
+    expect(tournamentTitleFinder, findsOneWidget);
+    final tournamentTitle = tester.widget<Text>(tournamentTitleFinder);
+    expect(tournamentTitle.softWrap, isFalse);
+    expect(tester.takeException(), isNull);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    controller.dispose();
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();
   });

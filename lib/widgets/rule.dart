@@ -15,6 +15,7 @@ class RuleWidget extends StatelessWidget {
     this.shouldIndent = true,
     this.skipStandaloneExampleFormatting = false,
     this.searchQuery,
+    this.highlightSearchMatches = true,
   });
 
   final RuleModel model;
@@ -22,6 +23,7 @@ class RuleWidget extends StatelessWidget {
   final bool shouldIndent;
   final bool skipStandaloneExampleFormatting;
   final String? searchQuery;
+  final bool highlightSearchMatches;
 
   String _getParentRule() {
     final fragments = model.number.split('.');
@@ -92,7 +94,7 @@ class RuleWidget extends StatelessWidget {
       color: example,
       fontSize: (bodyStyle.fontSize ?? 14) - 1,
     );
-    final query = searchQuery?.trim() ?? '';
+    final query = highlightSearchMatches ? searchQuery?.trim() ?? '' : '';
     final normalizedQuery = query.toLowerCase();
 
     void addHighlightedFragments(
@@ -242,6 +244,7 @@ class RuleWidget extends StatelessWidget {
       style: const TextStyle(fontWeight: FontWeight.bold),
     );
     final richText = RichText(
+      textScaler: MediaQuery.textScalerOf(context),
       text: TextSpan(
         style: bodyStyle,
         children: [...numberFragments, ...fragments],

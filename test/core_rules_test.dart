@@ -58,6 +58,55 @@ void main() {
     }
   });
 
+  testWidgets('can disable search match highlighting', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: RuleWidget(
+            model: const RuleModel(number: '123.', text: 'Rule text.'),
+            callback: (_, _) {},
+            searchQuery: 'rule',
+            highlightSearchMatches: false,
+          ),
+        ),
+      ),
+    );
+
+    final richText = tester.widget<RichText>(find.byType(RichText));
+    final spans = (richText.text as TextSpan).children!.whereType<TextSpan>();
+    expect(
+      spans.any((span) => span.style?.backgroundColor == highlight),
+      isFalse,
+    );
+  });
+
+  testWidgets('rule rich text follows the ambient text scale', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: TextScaler.linear(1.5)),
+            child: Scaffold(
+              body: RuleWidget(
+                model: const RuleModel(number: '123.', text: 'Rule text.'),
+                callback: (_, _) {},
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final richText = tester.widget<RichText>(find.byType(RichText));
+    expect(richText.textScaler.scale(10), 15);
+  });
+
   test('loads Core Rules from the bundled local asset', () async {
     final viewModel = CoreRulesViewModel();
 

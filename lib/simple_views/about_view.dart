@@ -48,6 +48,7 @@ class AboutView extends StatelessWidget {
               builder: (context, snapshot) {
                 if (snapshot.hasData) {
                   return RichText(
+                    textScaler: MediaQuery.textScalerOf(context),
                     text: TextSpan(
                       style: TextStyle(color: context.colorScheme.primary),
                       children: [

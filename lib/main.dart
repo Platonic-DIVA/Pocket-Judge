@@ -85,7 +85,7 @@ class PocketJudge extends StatelessWidget {
                 ).copyWith(
                   primary: const Color(0xffbbcfdd),
                   inversePrimary: const Color(0xff1d3143),
-                  secondary: const Color(0xffea7d24),
+                  secondary: accentOrange,
                   secondaryContainer: const Color(0x45ad9d69),
                   tertiary: const Color(0xff1b1b1b),
                   errorContainer: const Color(0x884f2714),
@@ -94,6 +94,9 @@ class PocketJudge extends StatelessWidget {
             useMaterial3: true,
           ),
           builder: (context, child) {
+            final textScaleFactor = context
+                .watch<PreferencesState>()
+                .textScaleFactor;
             return Theme(
               data: context.theme.copyWith(
                 textTheme: TextTheme(
@@ -126,7 +129,12 @@ class PocketJudge extends StatelessWidget {
                   ),
                 ),
               ),
-              child: child!,
+              child: MediaQuery(
+                data: MediaQuery.of(
+                  context,
+                ).copyWith(textScaler: TextScaler.linear(textScaleFactor)),
+                child: child!,
+              ),
             );
           },
           home: UpgradeAlert(

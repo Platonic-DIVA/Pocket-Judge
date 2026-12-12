@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart' hide Stack;
-import 'package:flutter/services.dart';
 import 'package:localstorage/localstorage.dart';
+import 'package:pocket_judge/preferences_state.dart';
+import 'package:pocket_judge/utils/exit_confirmation.dart';
 import 'package:pocket_judge/utils/extensions/context_extensions.dart';
 import 'package:pocket_judge/widgets/app_wrapper.dart';
 import 'package:pocket_judge/widgets/search_bar.dart';
@@ -102,6 +103,9 @@ class _CoreRulesViewState extends State<CoreRulesView> {
     _filteredRules = context.select<CoreRulesViewModel, List<RuleModel>>(
       (vm) => vm.rules,
     );
+    final highlightSearchMatches = context.select<PreferencesState, bool>(
+      (preferences) => preferences.isSearchHighlightEnabled,
+    );
 
     void jump() {
       final jump = _history.pop();
@@ -142,13 +146,14 @@ class _CoreRulesViewState extends State<CoreRulesView> {
           scrollController.jumpTo(index: _viewModel.lookup[jump] ?? 0);
         } else {
           clearSearch();
-          SystemNavigator.pop();
+          requestAppExit(context);
         }
       },
       child: AppWrapper(
         title: widget.title,
         searchBar: searchBar,
         fab: fab,
+        handleSystemBack: false,
         body: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -163,6 +168,7 @@ class _CoreRulesViewState extends State<CoreRulesView> {
                     callback: linkCallback,
                     shouldIndent: !_viewModel.isFiltered,
                     searchQuery: _textController.text,
+                    highlightSearchMatches: highlightSearchMatches,
                   );
                 },
               ),

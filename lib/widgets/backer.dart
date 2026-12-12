@@ -25,6 +25,7 @@ class Backer extends StatelessWidget {
           child: Container(
             color: backgroundColor,
             child: RichText(
+              textScaler: MediaQuery.textScalerOf(context),
               text: TextSpan(
                 text: ' $text ',
                 style: context.textTheme.bodyMedium!.copyWith(

@@ -5,6 +5,7 @@ import 'package:pocket_judge/tournament_rules/tournament_rules_view.dart';
 
 import '../card_search/card_search_view.dart';
 import '../simple_views/about_view.dart';
+import '../simple_views/settings_view.dart';
 import '../utils/extensions/context_extensions.dart';
 
 class LinkGenerator {
@@ -46,6 +47,11 @@ class Menu extends StatelessWidget {
         view: ErrataView(title: 'FAQs/Clarifications'),
       ),
       LinkGenerator(
+        name: 'Settings',
+        img: 'lib/assets/img/settings.png',
+        view: SettingsView(title: 'Settings'),
+      ),
+      LinkGenerator(
         name: 'About',
         img: 'lib/assets/img/about.png',
         view: AboutView(title: 'About'),
@@ -62,9 +68,15 @@ class Menu extends StatelessWidget {
                   child: Image.asset(item.img, width: 32, height: 32),
                 )
               : Image.asset(item.img, width: 32, height: 32),
-          title: Text(
-            item.name.toUpperCase(),
-            style: context.textTheme.titleMedium,
+          title: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              item.name.toUpperCase(),
+              style: context.textTheme.titleMedium,
+              maxLines: 1,
+              softWrap: false,
+            ),
           ),
           onTap: () {
             Navigator.pushReplacement(

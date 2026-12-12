@@ -104,6 +104,7 @@ List<InlineSpan> formatCardText(
               child: Container(
                 color: getAbilityColor(word, context),
                 child: RichText(
+                  textScaler: MediaQuery.textScalerOf(context),
                   text: TextSpan(
                     text: '  $formatted   ',
                     style: textStyle.copyWith(
@@ -127,6 +128,7 @@ List<InlineSpan> formatCardText(
               child: Container(
                 color: getAbilityColor(word, context),
                 child: RichText(
+                  textScaler: MediaQuery.textScalerOf(context),
                   text: TextSpan(
                     text:
                         ' ${relevantText.substring(match.start + 1, match.end - 1).toUpperCase()} ',

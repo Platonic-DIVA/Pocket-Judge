@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart' hide Stack;
-import 'package:flutter/services.dart';
 import 'package:localstorage/localstorage.dart';
+import 'package:pocket_judge/preferences_state.dart';
 import 'package:pocket_judge/tournament_rules/tournament_rules_viewmodel.dart';
+import 'package:pocket_judge/utils/exit_confirmation.dart';
 import 'package:pocket_judge/widgets/app_wrapper.dart';
 import 'package:provider/provider.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
@@ -201,6 +202,9 @@ class _TournamentRulesViewState extends State<TournamentRulesView> {
     _filteredRules = context.select<TournamentRulesViewModel, List<RuleModel>>(
       (vm) => vm.rules,
     );
+    final highlightSearchMatches = context.select<PreferencesState, bool>(
+      (preferences) => preferences.isSearchHighlightEnabled,
+    );
 
     void jump() {
       final jump = _history.pop();
@@ -241,7 +245,7 @@ class _TournamentRulesViewState extends State<TournamentRulesView> {
           scrollController.jumpTo(index: _viewModel.lookup[jump] ?? 0);
         } else {
           clearSearch();
-          SystemNavigator.pop();
+          requestAppExit(context);
         }
       },
       child: AppWrapper(
@@ -249,6 +253,7 @@ class _TournamentRulesViewState extends State<TournamentRulesView> {
         searchBar: searchBar,
         endDrawer: indexDrawer,
         fab: fab,
+        handleSystemBack: false,
         body: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -264,6 +269,7 @@ class _TournamentRulesViewState extends State<TournamentRulesView> {
                     shouldIndent: !_viewModel.isFiltered,
                     skipStandaloneExampleFormatting: true,
                     searchQuery: _textController.text,
+                    highlightSearchMatches: highlightSearchMatches,
                   );
                 },
               ),

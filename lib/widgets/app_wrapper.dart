@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../nav/menu.dart';
+import '../utils/exit_confirmation.dart';
 import '../utils/extensions/context_extensions.dart';
 
 class AppWrapper extends StatelessWidget {
@@ -11,6 +12,7 @@ class AppWrapper extends StatelessWidget {
     this.searchBar,
     this.endDrawer,
     this.fab,
+    this.handleSystemBack = true,
   });
 
   final String title;
@@ -18,18 +20,22 @@ class AppWrapper extends StatelessWidget {
   final Widget? searchBar;
   final Widget? endDrawer;
   final Widget? fab;
+  final bool handleSystemBack;
 
   @override
   Widget build(BuildContext context) {
     final appBarColor = context.colorScheme.inversePrimary;
     final backgroundColor = context.theme.scaffoldBackgroundColor;
+    final textScaleFactor = MediaQuery.textScalerOf(context).scale(1);
+    final toolbarHeight = kToolbarHeight * textScaleFactor;
+    final searchBarHeight = 66 * textScaleFactor;
 
-    return Scaffold(
+    final scaffold = Scaffold(
       drawer: const Menu(),
       endDrawer: endDrawer,
       floatingActionButton: fab,
       appBar: PreferredSize(
-        preferredSize: const Size.fromHeight(kToolbarHeight),
+        preferredSize: Size.fromHeight(toolbarHeight),
         child: Stack(
           fit: StackFit.expand,
           children: [
@@ -41,10 +47,14 @@ class AppWrapper extends StatelessWidget {
               top: false,
               bottom: false,
               child: AppBar(
+                toolbarHeight: toolbarHeight,
                 centerTitle: true,
                 title: Text(
                   title.toUpperCase(),
                   style: context.textTheme.titleLarge,
+                  maxLines: 2,
+                  textAlign: TextAlign.center,
+                  overflow: TextOverflow.ellipsis,
                 ),
                 automaticallyImplyActions: false,
                 foregroundColor: context.colorScheme.primary,
@@ -90,7 +100,8 @@ class AppWrapper extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (searchBar != null) Container(height: 55, color: appBarColor),
+              if (searchBar != null)
+                Container(height: searchBarHeight, color: appBarColor),
               Expanded(
                 child: ColoredBox(
                   key: const ValueKey('body-background'),
@@ -105,13 +116,18 @@ class AppWrapper extends StatelessWidget {
               children: [
                 if (searchBar != null)
                   Container(
-                    height: 55,
+                    height: searchBarHeight,
                     color: appBarColor,
                     child: Row(
                       children: [
                         Expanded(
                           child: Padding(
-                            padding: EdgeInsetsGeometry.fromLTRB(5, 0, 5, 10),
+                            padding: EdgeInsetsGeometry.fromLTRB(
+                              5 * textScaleFactor,
+                              0,
+                              5 * textScaleFactor,
+                              5 * textScaleFactor,
+                            ),
                             child: searchBar!,
                           ),
                         ),
@@ -134,6 +150,18 @@ class AppWrapper extends StatelessWidget {
           ),
         ],
       ),
+    );
+    if (!handleSystemBack) {
+      return scaffold;
+    }
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) {
+          requestAppExit(context);
+        }
+      },
+      child: scaffold,
     );
   }
 }

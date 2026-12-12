@@ -289,6 +289,7 @@ class _CardWidgetState extends State<CardWidget> {
                 child: _buildCardInfo(
                   'Ability',
                   RichText(
+                    textScaler: MediaQuery.textScalerOf(context),
                     text: TextSpan(
                       style: context.textTheme.bodyMedium,
                       children: prettifiedAbility,
@@ -307,6 +308,7 @@ class _CardWidgetState extends State<CardWidget> {
                   child: _buildCardInfo(
                     'Effect',
                     RichText(
+                      textScaler: MediaQuery.textScalerOf(context),
                       text: TextSpan(
                         style: context.textTheme.bodyMedium,
                         children: prettifiedEffect,
