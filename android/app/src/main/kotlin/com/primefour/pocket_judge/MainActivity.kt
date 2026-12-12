@@ -1,4 +1,4 @@
-package com.primefour.pocket_judge
+package com.primefour.pocketjudge
 
 import io.flutter.embedding.android.FlutterActivity
 

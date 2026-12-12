@@ -68,7 +68,7 @@ class AboutView extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             Text(
-              'For feedback, feature requests, or bug reports, please email pocketjudge.business@riftbound.net or open an issue on Github.',
+              'For feedback, feature requests, or bug reports, please contact pocketjudge.business@riftboundjudge.net or open an issue on Github.',
             ),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -95,7 +95,6 @@ class AboutView extends StatelessWidget {
               'This app is not produced by or affiliated with Riot Games, Riftbound, Tencent, UVS, or any related entities. All card images remain the copyright of Riot Games. All rules, guides, card information, etc are published by Riot Games.',
             ),
             if (Platform.isAndroid) ...[
-              SizedBox(height: 10),
               Center(child: Text('Want to support the project?')),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,

@@ -162,6 +162,7 @@ class _CoreRulesViewState extends State<CoreRulesView> {
                     model: _filteredRules![index],
                     callback: linkCallback,
                     shouldIndent: !_viewModel.isFiltered,
+                    searchQuery: _textController.text,
                   );
                 },
               ),
