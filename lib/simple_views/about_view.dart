@@ -71,6 +71,10 @@ class AboutView extends StatelessWidget {
             Text(
               'For feedback, feature requests, or bug reports, please contact pocketjudge.business@riftboundjudge.net or open an issue on Github.',
             ),
+            const SizedBox(height: 10),
+            Text(
+              "Pocket Judge was created under Riot Games' \"Legal Jibber Jabber\" policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.",
+            ),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
