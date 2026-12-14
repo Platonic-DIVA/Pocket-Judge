@@ -77,6 +77,7 @@ class PocketJudge extends StatelessWidget {
       builder: (context, _) {
         return MaterialApp(
           title: 'Pocket Judge',
+          debugShowCheckedModeBanner: false,
           theme: ThemeData(
             colorScheme:
                 ColorScheme.fromSeed(
@@ -138,7 +139,11 @@ class PocketJudge extends StatelessWidget {
             );
           },
           home: UpgradeAlert(
-            upgrader: Upgrader(debugLogging: false),
+            upgrader: Upgrader(
+              debugLogging: false,
+              debugDisplayAlways: false,
+              debugDisplayOnce: false,
+            ),
             child: FutureBuilder(
               future:
                   future ??
