@@ -73,12 +73,13 @@ class SearchParserDefinition extends GrammarDefinition {
           .map<AstNode>((each) => ValueNode(each[1] as String, isPhrase: true));
 
   Parser<AstNode> word() =>
-      (string(
-                'AND',
-                ignoreCase: true,
-              ).or(string('OR', ignoreCase: true)).trim().not() &
-              pattern('a-zA-Z0-9_\\.').plus().flatten())
+      (ref0(keyword).not() & pattern('a-zA-Z0-9_\\.').plus().flatten())
           .map<AstNode>((each) => ValueNode(each[1] as String));
+
+  Parser<String> keyword() =>
+      (string('AND', ignoreCase: true).or(string('OR', ignoreCase: true)) &
+              pattern('a-zA-Z0-9_\\.').not())
+          .map((each) => each[0] as String);
 
   static const _fullWordProperties = [
     'format',

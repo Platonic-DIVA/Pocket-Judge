@@ -159,6 +159,7 @@ void main() {
         ('d:o', [body, furyBody]),
         ('d:p', [chaos]),
         ('d:y', [order]),
+        ('d:order', [order]),
         ('d:ro', [furyBody]),
       ];
 
